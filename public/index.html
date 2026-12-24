@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Splity, maquette</title>
+<meta name="claude:search" content="Maquette cliquable de Splity, une app iPhone qui coupe une longue vidéo en clips courts pour Instagram, WhatsApp, Snapchat et TikTok. On choisit une vidéo d'exemple, on règle la découpe, on suit la progression, puis on ouvre les parties, l'historique, les réglages et la page Splity Pro. Écran noir, traits fins, accent violet. Prototype interactif, video splitter app mockup.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html,body{height:100%;margin:0;background:#000;overflow:hidden}
+body{font:16px/1.4 Outfit_300Light,system-ui,sans-serif;color:#fff}
+#phone{position:relative;height:100%;display:flex;flex-direction:column;background:#000;overflow:hidden;transform:translateZ(0)}
+#root{display:flex;flex:1;min-height:0;position:relative}
+#bar{display:none}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(min-width:560px){
+ body{display:grid;place-items:center;background:#7C5CFF!important}
+ #phone{width:393px;height:min(852px,calc(100vh - 32px));border-radius:54px;box-shadow:0 0 0 9px #17171c}
+ #bar{display:flex;justify-content:space-between;align-items:center;height:46px;flex:none;padding:6px 30px 0;font:500 15px system-ui;box-sizing:border-box}
+ #bar i{width:104px;height:28px;border-radius:14px;background:#17171c}
+ #bar b{width:24px;height:11px;border-radius:4px;background:#fff}
+}
+.layer{position:absolute;inset:0;z-index:99;display:flex;background:rgba(0,0,0,.6);animation:in .2s}
+.layer button{font:inherit;color:#fff;background:none;border:0;min-height:44px;cursor:pointer}
+.layer strong{font-weight:400}
+.alert{align-items:center;justify-content:center;padding:32px}
+.alert .box{background:#26262b;border-radius:26px;padding:22px;width:100%;max-width:320px;box-sizing:border-box}
+.alert strong{font-size:18px}.alert p{margin:8px 0 0;color:#c9c9d0;font-size:15px}
+.actions{display:flex;gap:10px;margin-top:20px}
+.actions button{flex:1;border-radius:22px;background:#7C5CFF}
+.actions .cancel{background:#3b3b42}.actions .destructive{background:#c8324a}
+.sheet{align-items:flex-end}
+.sheet .box{background:#1b1b20;border-radius:28px 28px 0 0;width:100%;padding:10px 16px 26px;box-sizing:border-box;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.head button{justify-self:start;padding:0 4px}.head strong{font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 0 14px}
+.grid .tile{position:relative;aspect-ratio:9/16;background-size:1200% auto;background-position:0 0;border-radius:10px}
+.tile span{position:absolute;right:7px;bottom:5px;font-size:14px;line-height:1;padding:4px 6px;border-radius:7px;background:rgba(0,0,0,.65)}
+.sheet .own{width:100%;border-radius:24px;background:#303037;min-height:50px}
+.sheet p{margin:14px 0 0;font-size:14px;color:#b4b4bd;text-align:center}
+@keyframes in{from{opacity:0}}@keyframes up{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<script>
+// Moving between screens must not change this page's own address.
+(() => {
+  const home = location.href, push = history.pushState.bind(history), replace = history.replaceState.bind(history);
+  const quiet = (f) => (state) => { try { f(state, '', home); } catch { f(state, ''); } };
+  history.pushState = quiet(push);
+  history.replaceState = quiet(replace);
+})();
+</script>
+</head>
+<body>
+<div id="phone">
+  <div id="bar" aria-hidden="true"><span>9:41</span><i></i><b></b></div>
+  <div id="root"></div>
+</div>
+</body>
+</html>

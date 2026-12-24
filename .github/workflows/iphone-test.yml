@@ -1,0 +1,54 @@
+name: Version de test iPhone
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: iphone-test
+  cancel-in-progress: true
+jobs:
+  iphone:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      # Splity Pro can be switched on for free, only in this test build.
+      EXPO_PUBLIC_TEST_BUILD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx expo prebuild -p ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Compile
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Splity.xcworkspace -scheme Splity -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            -skipMacroValidation -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= \
+            > xcode.log 2>&1 || { grep -E "error:|BUILD FAILED" xcode.log | sort -u | head -60; exit 1; }
+      - name: Make the IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Splity.app Payload/
+          test -f Payload/Splity.app/main.jsbundle
+          zip -qry Splity.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Splity-iPhone
+          path: Splity.ipa
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: journal-xcode
+          path: xcode.log
+          if-no-files-found: ignore

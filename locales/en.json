@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Splity",
+    "NSPhotoLibraryUsageDescription": "Splity needs access to your videos so you can choose the one to split. Nothing leaves your iPhone.",
+    "NSPhotoLibraryAddUsageDescription": "Splity saves your split clips to Photos, in order."
+  }
+}
