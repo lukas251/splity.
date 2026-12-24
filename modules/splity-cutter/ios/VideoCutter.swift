@@ -101,7 +101,7 @@ final class VideoCutter: @unchecked Sendable {
   func keyframeBefore(_ url: URL, seconds: Double) async throws -> Double {
     let (_, track, timescale) = try await open(url)
     let time = CMTime(seconds: seconds, preferredTimescale: timescale)
-    guard track.canProvideSampleCursors, let cursor = track.makeSampleCursor(presentationTimeStamp: time) else {
+    guard let cursor = track.makeSampleCursor(presentationTimeStamp: time) else {
       return seconds
     }
     while true {
