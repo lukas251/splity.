@@ -10,7 +10,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   iphone:
-    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, xcode-27]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     env:
       # Splity Pro can be switched on for free, only in this test build.
@@ -21,6 +25,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - run: xcodebuild -version
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -43,12 +48,12 @@ jobs:
           zip -qry Splity.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: Splity-iPhone
+          name: Splity-iPhone-${{ matrix.mac }}
           path: Splity.ipa
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: journal-xcode
+          name: journal-xcode-${{ matrix.mac }}
           path: xcode.log
           if-no-files-found: ignore
